@@ -13,9 +13,11 @@
 2. **XG2010G 硬件与网络栈补丁**
    - DTS：修正 `&gdm1` MAC 偏移为 `<&lan_mac 4>`、`&gsw_port4`（`lan4`）为 `<&lan_mac 3>`；两颗 RTL8261N 万兆 PHY 启用 `reset-before-id-read;`
    - AN7581 PCS / USXGMII：合入速率自适应（`625`）、SDK 交叉搜索 RX 校准（`628`）及可选 TX FIR 覆盖（`629`）
-   - PPE 硬件卸载：合入 PPPoE 8 字节会话头出口 MTU 计算修复（`920-17`，防大包丢包）与网桥 FDB 漫游流表自动失效（`990-01`）
-   - 用户态修复：合入 `ppp 2.5.4` 上游 PR #638 修复（`501`）、`luci-app-upnp` nft 计数器解析修复（`100`），并过滤 `distfeeds.list` 中的本地编译 feed 防止 `apk update` 404
+   - PPE 硬件卸载：通过上游 `931` 为 PPPoE 和 VLAN 预留出口帧空间与网桥 FDB 漫游流表自动失效（`990-01`）
+   - 用户态修复：`ppp 2.5.5` 已包含上游 PR #638 修复，保留 `luci-app-upnp` nft 计数器解析修复（`100`），并过滤 `distfeeds.list` 中的本地编译 feed 防止 `apk update` 404
 3. **开箱默认项**
+   - VRRP 主备切换保留 Keepalived、LuCI 状态页和用户通知。DHCP 和 DNS 常驻，默认不装 `keepalived-sync`，Peers 页面仅配置名称和地址。VRRP 同步组仍可用。
+   - 本地编译须按 `build-xg2010g.yml` 在更新 feeds 后、安装前应用 `patches/feeds/` 补丁。构建后核对 manifest 包含 `keepalived` 和 `luci-app-keepalived`，且没有 `keepalived-sync`。从其他软件源更新 LuCI 插件时需重新检查依赖。
    - 默认主机名：`XG2010G`
    - 默认语言 / 时区：`zh_cn`（简体中文）、`Asia/Shanghai (CST-8)`
    - 默认 WAN 接口：出厂即为 `pppoe`（`ipv6='1'`、`keepalive='5 5'`）+ `wan6`（`device='@wan'`、`reqaddress='try'`、`reqprefix='auto'`），改 VLAN 时 `wan6` 自动跟随无需重配，且不会触发双 `odhcp6c`
